@@ -1,0 +1,77 @@
+{
+  "format_version": 2,
+  "metadata": {
+    "schema_fields": [
+      "origin",
+      "destination",
+      "distance_km",
+      "stops_count",
+      "duration_minutes"
+    ]
+  },
+  "objects": [
+    {
+      "id": "river-1",
+      "name": "Речной маршрут 1 (Киевский - Парк Фили)",
+      "searchable_name": "речной маршрут 1 (киевский - парк фили)",
+      "category": "Речной транспорт",
+      "date_of_creation": "2023-06-20T09:00:00",
+      "additional_fields": {
+        "origin": "Причал Киевский",
+        "destination": "Причал Парк Фили",
+        "distance_km": 6.5,
+        "stops_count": 6,
+        "duration_minutes": 45
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    },
+    {
+      "id": "river-2",
+      "name": "Речной маршрут 2 (ЗИЛ - Печатники)",
+      "searchable_name": "речной маршрут 2 (зил - печатники)",
+      "category": "Речной транспорт",
+      "date_of_creation": "2023-09-29T09:00:00",
+      "additional_fields": {
+        "origin": "Причал ЗИЛ",
+        "destination": "Причал Печатники",
+        "distance_km": 9.0,
+        "stops_count": 6,
+        "duration_minutes": 55
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    },
+    {
+      "id": "mcd-d2",
+      "name": "МЦД-2 Курско-Рижский",
+      "searchable_name": "мцд-2 курско-рижский",
+      "category": "МЦД",
+      "date_of_creation": "2019-11-21T05:30:00",
+      "additional_fields": {
+        "origin": "Нахабино",
+        "destination": "Подольск",
+        "distance_km": 80.0,
+        "stops_count": 37,
+        "duration_minutes": 126
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    }
+  ]
+}

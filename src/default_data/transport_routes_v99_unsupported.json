@@ -1,0 +1,25 @@
+{
+  "format_version": 99,
+  "objects": [
+    {
+      "id": "metro-sokol",
+      "name": "Сокольническая линия",
+      "category": "Метро",
+      "date_of_creation": "1935-05-15T07:00:00",
+      "additional_fields": {
+        "origin": "Бульвар Рокоссовского",
+        "destination": "Потапово",
+        "distance_km": 46.5,
+        "stops_count": 27,
+        "duration_minutes": 68
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    }
+  ]
+}

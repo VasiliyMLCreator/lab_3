@@ -1,0 +1,56 @@
+{
+  "format_version": 2,
+  "metadata": {
+    "schema_fields": [
+      "origin",
+      "destination",
+      "distance_km",
+      "stops_count",
+      "duration_minutes"
+    ]
+  },
+  "objects": [
+    {
+      "id": "bus-m3",
+      "name": "Автобус м3",
+      "searchable_name": "автобус м3",
+      "category": "Автобус",
+      "date_of_creation": "2021-11-20T06:00:00",
+      "additional_fields": {
+        "origin": "Серебряный Бор",
+        "destination": "Проспект Будённого",
+        "distance_km": 23.1,
+        "stops_count": 35,
+        "duration_minutes": 65
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    },
+    {
+      "id": "tram-broken",
+      "name": "Трамвай 13 (повреждённая запись)",
+      "searchable_name": "трамвай 13 (повреждённая запись)",
+      "category": "Трамвай",
+      "date_of_creation": "2022-01-10T08:00:00",
+      "additional_fields": {
+        "origin": "Метрогодoк",
+        "destination": "Каланчёвская улица",
+        "distance_km": -15.0,
+        "stops_count": 18,
+        "duration_minutes": 36
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "format_version": 2,
+  "metadata": {
+    "schema_fields": [
+      "origin",
+      "destination",
+      "distance_km",
+      "stops_count",
+      "duration_minutes"
+    ]
+  },
+  "objects": [
+    {
+      "id": "bus-m1",
+      "name": "Автобус м1",
+      "searchable_name": "автобус м1",
+      "category": "Автобус",
+      "date_of_creation": "2021-11-20T06:00:00",
+      "additional_fields": {
+        "origin": "Больница РЖД",
+        "destination": "Улица Кравченко",
+        "distance_km": 24.8,
+        "stops_count": 38,
+        "duration_minutes": 68
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    },
+    {
+      "id": "bus-m2",
+      "name": "Автобус м2",
+      "searchable_name": "автобус м2",
+      "category": "Автобус",
+      "date_of_creation": "2021-11-20T06:15:00",
+      "additional_fields": {
+        "origin": "Метро Парк Победы",
+        "destination": "Метро Владыкино",
+        "distance_km": 21.5,
+        "stops_count": 34,
+        "duration_minutes": 62
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    },
+    {
+      "id": "tram-a",
+      "name": "Трамвай А (Аннушка)",
+      "searchable_name": "трамвай а (аннушка)",
+      "category": "Трамвай",
+      "date_of_creation": "2020-09-01T05:30:00",
+      "additional_fields": {
+        "origin": "Метро Чистые пруды",
+        "destination": "Метро Новоконная площадь",
+        "distance_km": 11.2,
+        "stops_count": 24,
+        "duration_minutes": 42
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    },
+    {
+      "id": "tram-39",
+      "name": "Трамвай 39",
+      "searchable_name": "трамвай 39",
+      "category": "Трамвай",
+      "date_of_creation": "2022-04-12T05:45:00",
+      "additional_fields": {
+        "origin": "Метро Университет",
+        "destination": "Метро Чистые пруды",
+        "distance_km": 13.4,
+        "stops_count": 29,
+        "duration_minutes": 50
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    },
+    {
+      "id": "metro-bkl",
+      "name": "Большая кольцевая линия (БКЛ)",
+      "searchable_name": "большая кольцевая линия (бкл)",
+      "category": "Метро",
+      "date_of_creation": "2023-03-01T05:30:00",
+      "additional_fields": {
+        "origin": "Савёловская",
+        "destination": "Нижегородская",
+        "distance_km": 70.0,
+        "stops_count": 31,
+        "duration_minutes": 87
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    },
+    {
+      "id": "mcd-d1",
+      "name": "МЦД-1 Белорусско-Савёловский",
+      "searchable_name": "мцд-1 белорусско-савёловский",
+      "category": "МЦД",
+      "date_of_creation": "2019-11-21T05:30:00",
+      "additional_fields": {
+        "origin": "Одинцово",
+        "destination": "Лобня",
+        "distance_km": 52.0,
+        "stops_count": 25,
+        "duration_minutes": 88
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    }
+  ]
+}

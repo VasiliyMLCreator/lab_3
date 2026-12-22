@@ -1,0 +1,45 @@
+{
+  "format_version": 1,
+  "items": [
+    {
+      "id": "bus-n1",
+      "name": "Ночной автобус н1",
+      "category": "Автобус",
+      "year": 2018,
+      "additional_fields": {
+        "origin": "Аэропорт Шереметьево",
+        "destination": "Озёрная улица",
+        "distance_km": 48.5,
+        "stops_count": 54,
+        "duration_minutes": 95
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    },
+    {
+      "id": "bus-n11",
+      "name": "Ночной автобус н11",
+      "category": "Автобус",
+      "year": 2019,
+      "additional_fields": {
+        "origin": "Аэропорт Внуково",
+        "destination": "Метро Китай-город",
+        "distance_km": 34.2,
+        "stops_count": 39,
+        "duration_minutes": 72
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    }
+  ]
+}

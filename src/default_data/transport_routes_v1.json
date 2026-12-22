@@ -1,0 +1,65 @@
+{
+  "format_version": 1,
+  "items": [
+    {
+      "id": "bus-e30",
+      "name": "Экспресс е30",
+      "category": "Автобус",
+      "year": 2021,
+      "additional_fields": {
+        "origin": "Метро Китай-город",
+        "destination": "4-й микрорайон Митина",
+        "distance_km": 26.4,
+        "stops_count": 21,
+        "duration_minutes": 58
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    },
+    {
+      "id": "tram-17",
+      "name": "Трамвай 17",
+      "category": "Трамвай",
+      "year": 2019,
+      "additional_fields": {
+        "origin": "Медведково",
+        "destination": "Останкино",
+        "distance_km": 12.6,
+        "stops_count": 26,
+        "duration_minutes": 44
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    },
+    {
+      "id": "electrobus-t73",
+      "name": "Электробус т73",
+      "category": "Электробус",
+      "year": 2020,
+      "additional_fields": {
+        "origin": "ВДНХ (главный вход)",
+        "destination": "6-й микрорайон Бибирева",
+        "distance_km": 14.1,
+        "stops_count": 28,
+        "duration_minutes": 45
+      },
+      "rules_for_additional_fields": {
+        "origin": "isinstance(item, str) and len(item.strip()) > 0",
+        "destination": "isinstance(item, str) and len(item.strip()) > 0",
+        "distance_km": "isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0",
+        "stops_count": "isinstance(item, int) and not isinstance(item, bool) and item >= 2",
+        "duration_minutes": "isinstance(item, int) and not isinstance(item, bool) and item > 0"
+      }
+    }
+  ]
+}

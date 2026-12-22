@@ -1,0 +1,11 @@
+{
+  "2": {
+    "fields": [
+      "origin",
+      "destination",
+      "distance_km",
+      "stops_count",
+      "duration_minutes"
+    ]
+  }
+}
