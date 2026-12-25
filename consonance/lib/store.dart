@@ -1,10 +1,18 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'ai.dart';
 import 'demo.dart';
 import 'models.dart';
+
+String _genCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  final r = math.Random();
+  String pick(int n) => List.generate(n, (_) => chars[r.nextInt(chars.length)]).join();
+  return '${pick(3)}-${pick(3)}';
+}
 
 class AppStore extends ChangeNotifier {
   AppStore._(this._prefs, this.data, this.active, this.tab);
@@ -63,11 +71,65 @@ class AppStore extends ChangeNotifier {
     unawaited(_persist());
   }
 
-  Future<void> createCouple(String nameA, String nameB) async {
-    data = AppData(a: Profile(name: nameA.trim()), b: Profile(name: nameB.trim()), since: DateTime.now());
+  Future<void> createAccount(String myName, {String partnerName = ''}) async {
+    final pName = partnerName.trim().isEmpty ? 'Партнёр' : partnerName.trim();
+    data = AppData(
+      a: Profile(name: myName.trim()),
+      b: Profile(name: pName),
+      since: DateTime.now(),
+      coupleCode: _genCode(),
+      partnerJoined: false,
+    );
     active = Partner.a;
     tab = 0;
     _commit();
+  }
+
+  Future<void> joinCouple(String myName, String code) async {
+    final clean = code.trim().toUpperCase();
+    data = AppData(
+      a: const Profile(name: 'Партнёр'),
+      b: Profile(name: myName.trim()),
+      since: DateTime.now(),
+      coupleCode: clean.isEmpty ? _genCode() : clean,
+      partnerJoined: true,
+    );
+    active = Partner.b;
+    tab = 0;
+    _commit();
+  }
+
+  String exportSyncCode() => base64UrlEncode(utf8.encode(jsonEncode(d.toJson())));
+
+  bool importSyncCode(String raw) {
+    try {
+      final decoded = jsonDecode(utf8.decode(base64Url.decode(raw.trim()))) as Map<String, dynamic>;
+      final incoming = AppData.fromJson(decoded);
+      final other = active.other;
+      d.setProfile(other, incoming.profile(other));
+      d.partnerJoined = true;
+      final byId = {for (final t in d.topics) t.id: t};
+      for (final inc in incoming.topics) {
+        final cur = byId[inc.id];
+        if (cur == null) {
+          byId[inc.id] = inc;
+        } else {
+          final mergedConf = {...cur.confirmedBy, ...inc.confirmedBy}.toList();
+          final mergedRef = {...cur.reflections, if (inc.reflections[other.key] != null) other.key: inc.reflections[other.key]!};
+          final stage = inc.stage.index > cur.stage.index ? inc.stage : cur.stage;
+          byId[inc.id] = cur.copyWith(confirmedBy: mergedConf, reflections: mergedRef, stage: stage, analysis: cur.analysis ?? inc.analysis);
+        }
+      }
+      d.topics = byId.values.toList()..sort((x, y) => y.createdAt.compareTo(x.createdAt));
+      final agrIds = d.agreements.map((e) => e.id).toSet();
+      for (final a in incoming.agreements) {
+        if (agrIds.add(a.id)) d.agreements = [a, ...d.agreements];
+      }
+      _commit();
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> loadDemo() async {
@@ -84,12 +146,8 @@ class AppStore extends ChangeNotifier {
     _commit();
   }
 
-  void setActive(Partner p) {
-    active = p;
-    _commit();
-  }
-
   void goTab(int i) {
+    if (tab == i) return;
     tab = i;
     notifyListeners();
   }
@@ -104,7 +162,7 @@ class AppStore extends ChangeNotifier {
     aiBusy = true;
     aiStatus = 'Собираю историю…';
     notifyListeners();
-    await Future.delayed(const Duration(milliseconds: 850));
+    await Future.delayed(const Duration(milliseconds: 450));
     final old = d.profile(p);
     final story = composeStory(name: old.name, values: values, feelings: feelings, needs: needs, feelingsNote: feelingsNote, needsNote: needsNote, experience: experience);
     d.setProfile(p, old.copyWith(values: values, feelings: feelings, needs: needs, feelingsNote: feelingsNote, needsNote: needsNote, experience: experience, story: story, updatedAt: DateTime.now()));
@@ -118,7 +176,7 @@ class AppStore extends ChangeNotifier {
     aiBusy = true;
     aiStatus = 'Углубляю историю…';
     notifyListeners();
-    await Future.delayed(const Duration(milliseconds: 800));
+    await Future.delayed(const Duration(milliseconds: 450));
     final old = d.profile(p);
     d.setProfile(p, old.copyWith(story: deepenStory(old), updatedAt: DateTime.now()));
     aiBusy = false;
@@ -163,9 +221,9 @@ class AppStore extends ChangeNotifier {
 
   Future<Reflection> aiReflection(String topicId, Partner p) async {
     aiBusy = true;
-    aiStatus = 'ИИ ищет слова…';
+    aiStatus = 'ИИ подбирает слова…';
     notifyListeners();
-    await Future.delayed(const Duration(milliseconds: 800));
+    await Future.delayed(const Duration(milliseconds: 450));
     final draft = suggestReflection(_topic(topicId), d.profile(p), d.profile(p.other));
     aiBusy = false;
     aiStatus = '';
@@ -177,7 +235,7 @@ class AppStore extends ChangeNotifier {
     aiBusy = true;
     aiStatus = 'Сопоставляю истории и ищу точки созвучия…';
     notifyListeners();
-    await Future.delayed(const Duration(milliseconds: 1100));
+    await Future.delayed(const Duration(milliseconds: 650));
     final topic = _topic(topicId);
     final analysis = analyzeTopic(topic, d.a, d.b, sortedAgreements);
     _replaceTopic(topicId, (t) => t.copyWith(analysis: analysis, stage: t.stage == TopicStage.done ? TopicStage.done : TopicStage.analysis));

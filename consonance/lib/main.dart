@@ -18,7 +18,16 @@ Future<void> main() async {
     await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   }
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarBrightness: Brightness.light, statusBarIconBrightness: Brightness.dark, systemNavigationBarColor: Colors.transparent, systemNavigationBarIconBrightness: Brightness.dark));
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarBrightness: Brightness.light,
+    statusBarIconBrightness: Brightness.dark,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarIconBrightness: Brightness.dark,
+  ));
+  ErrorWidget.builder = (_) => const Material(
+        color: Palette.bg,
+        child: Center(child: Text('Что-то пошло не так. Перезапустите Созвучие.', style: TextStyle(fontFamily: 'Manrope', color: Palette.muted))),
+      );
   final store = await AppStore.load();
   runApp(ConsonanceApp(store: store));
 }
@@ -31,7 +40,7 @@ class ConsonanceApp extends StatelessWidget {
   Widget build(BuildContext context) => AppScope(
         store: store,
         child: MaterialApp(
-          title: 'Consonance',
+          title: 'Созвучие',
           debugShowCheckedModeBanner: false,
           theme: appTheme(),
           home: const RootGate(),
@@ -50,17 +59,17 @@ class _Frame extends StatelessWidget {
           if (c.maxWidth <= 620) return child;
           final h = math.min(c.maxHeight - 40, 900.0);
           return ColoredBox(
-            color: const Color(0xFFEDE7E1),
+            color: const Color(0xFFE9E4DA),
             child: Center(
               child: Container(
                 width: 430,
                 height: h,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(46),
-                  boxShadow: [BoxShadow(color: Palette.ink.withValues(alpha: .18), blurRadius: 60, offset: const Offset(0, 24)), BoxShadow(color: Palette.lilac.withValues(alpha: .12), blurRadius: 80, spreadRadius: 10)],
+                  borderRadius: BorderRadius.circular(44),
+                  boxShadow: [BoxShadow(color: Palette.ink.withValues(alpha: .16), blurRadius: 54, offset: const Offset(0, 22))],
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(46),
+                  borderRadius: BorderRadius.circular(44),
                   child: MediaQuery(
                     data: MediaQuery.of(context).copyWith(size: Size(430, h), padding: EdgeInsets.zero, viewPadding: EdgeInsets.zero, viewInsets: EdgeInsets.zero),
                     child: child,
@@ -79,7 +88,7 @@ class RootGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 380),
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
       child: store.hasData ? const AppShell(key: ValueKey('shell')) : const WelcomeScreen(key: ValueKey('welcome')),
@@ -90,23 +99,18 @@ class RootGate extends StatelessWidget {
 class AppShell extends StatelessWidget {
   const AppShell({super.key});
 
+  static const _pages = [HomeScreen(), TopicsScreen(), HistoryScreen(), UsScreen()];
+
   @override
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
-    const pages = [HomeScreen(), TopicsScreen(), HistoryScreen(), UsScreen()];
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: Palette.bg,
       extendBody: true,
-      body: AuroraBackground(
+      body: WarmCanvas(
         child: Stack(children: [
           Positioned.fill(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 360),
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeInCubic,
-              transitionBuilder: (child, anim) => FadeTransition(opacity: anim, child: SlideTransition(position: Tween(begin: const Offset(0, .025), end: Offset.zero).animate(anim), child: child)),
-              child: KeyedSubtree(key: ValueKey(store.tab), child: pages[store.tab]),
-            ),
+            child: IndexedStack(index: store.tab, children: _pages),
           ),
           Positioned(
             left: 0,
@@ -130,27 +134,27 @@ class _BottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
   final VoidCallback onAdd;
 
-  static const left = [(Icons.home_rounded, 'Главная'), (Icons.forum_rounded, 'Темы')];
-  static const right = [(Icons.favorite_rounded, 'История'), (Icons.people_alt_rounded, 'Мы')];
+  static const _left = [(Icons.home_rounded, 'Главная'), (Icons.chat_bubble_outline_rounded, 'Темы')];
+  static const _right = [(Icons.bookmark_border_rounded, 'История'), (Icons.person_outline_rounded, 'Пара')];
 
-  Widget _item(BuildContext context, int index, IconData icon, String label) {
+  Widget _item(int index, IconData icon, String label) {
     final selected = current == index;
     return Expanded(
       child: Pressable(
         onTap: () => onTap(index),
-        scale: .96,
+        scale: .95,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
+          duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(22),
             color: selected ? Palette.ink : null,
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 21, color: selected ? Colors.white : Palette.muted),
-            const SizedBox(height: 3),
-            Text(label, style: TextStyle(fontFamily: 'Manrope', fontSize: 10.5, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: selected ? Colors.white : Palette.muted)),
+            Icon(icon, size: 20, color: selected ? Palette.surface : Palette.muted),
+            const SizedBox(height: 2),
+            Text(label, style: TextStyle(fontFamily: 'Manrope', fontSize: 10.5, fontWeight: selected ? FontWeight.w700 : FontWeight.w600, color: selected ? Palette.surface : Palette.muted)),
           ]),
         ),
       ),
@@ -158,32 +162,39 @@ class _BottomNav extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Glass(
-        radius: 32,
-        blur: 28,
-        padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(30),
+          color: Palette.surface,
+          border: Border.all(color: Palette.border),
+          boxShadow: [
+            BoxShadow(color: Palette.ink.withValues(alpha: 0.09), blurRadius: 26, offset: const Offset(0, 10)),
+            BoxShadow(color: Palette.ink.withValues(alpha: 0.04), blurRadius: 4, offset: const Offset(0, 2)),
+          ],
+        ),
         child: Row(children: [
-          _item(context, 0, left[0].$1, left[0].$2),
-          _item(context, 1, left[1].$1, left[1].$2),
+          _item(0, _left[0].$1, _left[0].$2),
+          _item(1, _left[1].$1, _left[1].$2),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 5),
             child: Pressable(
               onTap: onAdd,
-              scale: .93,
+              scale: .92,
               child: Container(
-                width: 54,
-                height: 54,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Palette.ink,
-                  boxShadow: [BoxShadow(color: Palette.ink.withValues(alpha: .24), blurRadius: 18, offset: const Offset(0, 8))],
+                  gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFE38666), Palette.accentDark]),
+                  boxShadow: [BoxShadow(color: Palette.accentDark.withValues(alpha: 0.34), blurRadius: 14, offset: const Offset(0, 6))],
                 ),
-                child: const Icon(Icons.add_rounded, size: 28, color: Colors.white),
+                child: const Icon(Icons.add_rounded, size: 26, color: Palette.surface),
               ),
             ),
           ),
-          _item(context, 2, right[0].$1, right[0].$2),
-          _item(context, 3, right[1].$1, right[1].$2),
+          _item(2, _right[0].$1, _right[0].$2),
+          _item(3, _right[1].$1, _right[1].$2),
         ]),
       );
 }

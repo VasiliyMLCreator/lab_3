@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../ai.dart';
+import '../art.dart';
 import '../models.dart';
 import '../store.dart';
 import '../ui.dart';
@@ -9,7 +10,7 @@ const _weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 const _monthShort = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
 
 Future<void> showNewTopicSheet(BuildContext context) async {
-  final topic = await showGlassSheet<Topic>(context, (ctx) => const _NewTopicSheet());
+  final topic = await showWarmSheet<Topic>(context, (ctx) => const _NewTopicSheet());
   if (topic != null && context.mounted) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => TopicWorkspaceScreen(topicId: topic.id)));
   }
@@ -36,8 +37,7 @@ class _TopicsScreenState extends State<TopicsScreen> {
     final store = AppScope.of(context);
     final all = [...store.d.topics]..sort((a, b) {
         final ad = a.stage == TopicStage.done ? 1 : 0, bd = b.stage == TopicStage.done ? 1 : 0;
-        if (ad != bd) return ad.compareTo(bd);
-        return b.createdAt.compareTo(a.createdAt);
+        return ad != bd ? ad.compareTo(bd) : b.createdAt.compareTo(a.createdAt);
       });
     final byFilter = switch (_filter) { 1 => all.where((t) => t.stage != TopicStage.done).toList(), 2 => all.where((t) => t.stage == TopicStage.done).toList(), _ => all };
     final q = _search.text.trim().toLowerCase();
@@ -45,39 +45,33 @@ class _TopicsScreenState extends State<TopicsScreen> {
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 132),
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 120),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SectionHeader(
-            eyebrow: 'Пространство',
             title: 'Темы',
-            trailing: Glass(radius: 21, blur: 16, shadow: false, padding: EdgeInsets.zero, border: Border.all(color: Palette.ink.withValues(alpha: .08)), onTap: () => showNewTopicSheet(context), child: const SizedBox(width: 42, height: 42, child: Icon(Icons.add_rounded, size: 22, color: Palette.ink))),
+            trailing: Pill('+ Новая', selected: true, small: true, onTap: () => showNewTopicSheet(context)),
           ),
-          const SizedBox(height: 16),
-          GlassField(controller: _search, hint: 'Поиск', prefixIcon: Icons.search_rounded, onChanged: (_) => setState(() {})),
           const SizedBox(height: 14),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(children: [
-              Pill('Все', selected: _filter == 0, onTap: () => setState(() => _filter = 0)),
-              const SizedBox(width: 8),
-              Pill('В работе', selected: _filter == 1, color: Palette.coral, onTap: () => setState(() => _filter = 1)),
-              const SizedBox(width: 8),
-              Pill('Готово', selected: _filter == 2, color: Palette.mint, onTap: () => setState(() => _filter = 2)),
-            ]),
-          ),
-          const SizedBox(height: 18),
+          WarmField(controller: _search, hint: 'Поиск темы', prefixIcon: Icons.search_rounded, onChanged: (_) => setState(() {})),
+          const SizedBox(height: 12),
+          Row(children: [
+            Pill('Все', selected: _filter == 0, onTap: () => setState(() => _filter = 0)),
+            const SizedBox(width: 8),
+            Pill('В работе', selected: _filter == 1, color: Palette.accent, onTap: () => setState(() => _filter = 1)),
+            const SizedBox(width: 8),
+            Pill('Готово', selected: _filter == 2, color: Palette.sage, onTap: () => setState(() => _filter = 2)),
+          ]),
+          const SizedBox(height: 16),
           if (list.isEmpty)
-            Glass(
-              radius: 32,
+            SurfaceCard(
+              radius: 28,
               padding: const EdgeInsets.all(24),
               child: Column(children: [
-                const AiOrb(size: 56),
-                const SizedBox(height: 16),
+                const CoupleSceneArt(size: 130, variant: 1),
+                const SizedBox(height: 14),
                 Text(q.isNotEmpty ? 'Ничего не нашлось' : 'Тем пока нет', style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
-                const SizedBox(height: 6),
-                Text(q.isNotEmpty ? 'Попробуйте другой запрос.' : 'Создайте первую — ИИ поможет.', style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
-                const SizedBox(height: 16),
-                GradientButton(label: 'Новая тема', icon: Icons.add_rounded, onTap: () => showNewTopicSheet(context)),
+                const SizedBox(height: 14),
+                PrimaryButton(label: 'Новая тема', icon: Icons.add_rounded, accent: true, onTap: () => showNewTopicSheet(context)),
               ]),
             )
           else
@@ -98,35 +92,35 @@ class _TopicCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = categoryColor(topic.category);
     final done = topic.stage == TopicStage.done;
-    return Glass(
-      radius: 30,
+    return SurfaceCard(
+      radius: 26,
       padding: const EdgeInsets.all(18),
+      tint: c,
       onTap: onTap,
-      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.withValues(alpha: .13), Colors.white.withValues(alpha: .55)]),
-      border: Border.all(color: c.withValues(alpha: .22)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Pill(topic.category, selected: true, color: c, small: true),
-          const SizedBox(width: 8),
-          Pill(done ? 'Завершена' : topic.stage.label, icon: done ? Icons.check_rounded : null, color: done ? Palette.mint : Palette.lilac, small: true),
+          const SizedBox(width: 6),
+          Pill(done ? 'Готово' : topic.stage.shortLabel, icon: done ? Icons.check_rounded : null, color: done ? Palette.sage : Palette.plum, small: true),
           const Spacer(),
-          const Icon(Icons.arrow_outward_rounded, size: 18, color: Palette.muted),
+          const Icon(Icons.arrow_outward_rounded, size: 18, color: Palette.faint),
         ]),
-        const SizedBox(height: 13),
-        Text(topic.title, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 26)),
+        const SizedBox(height: 11),
+        Text(topic.title, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 23)),
         if (done && agreement != null) ...[
           const SizedBox(height: 6),
-          Text(agreement!.decision, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Palette.mint, fontWeight: FontWeight.w700)),
+          Text(agreement!.decision, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Palette.sage, fontWeight: FontWeight.w700)),
         ],
-        const SizedBox(height: 14),
-        if (topic.agreedAt != null)
+        if (topic.agreedAt != null) ...[
+          const SizedBox(height: 10),
           Row(children: [
-            Icon(Icons.schedule_rounded, size: 15, color: topic.timeConfirmed ? Palette.mint : Palette.gold),
+            Icon(Icons.schedule_rounded, size: 14, color: topic.timeConfirmed ? Palette.sage : Palette.ochre),
             const SizedBox(width: 6),
-            Expanded(child: Text(fmtWhen(topic.agreedAt!), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Palette.muted))),
-            Text(topic.timeConfirmed ? 'время согласовано' : 'ждём подтверждения', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: topic.timeConfirmed ? Palette.mint : Palette.gold, fontWeight: FontWeight.w700)),
+            Expanded(child: Text(fmtWhen(topic.agreedAt!), style: Theme.of(context).textTheme.bodySmall)),
+            Text(topic.timeConfirmed ? 'согласовано' : 'ожидание', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: topic.timeConfirmed ? Palette.sage : Palette.ochre, fontWeight: FontWeight.w700)),
           ]),
-        if (!done) ...[const SizedBox(height: 14), StageRail(stage: topic.stage)],
+        ],
+        if (!done) ...[const SizedBox(height: 12), FlowRail(stage: topic.stage)],
       ]),
     );
   }
@@ -182,7 +176,7 @@ class _NewTopicSheetState extends State<_NewTopicSheet> {
 
   void _create() {
     if (_title.text.trim().isEmpty) {
-      setState(() => _error = 'Назовите тему — хотя бы несколькими словами');
+      setState(() => _error = 'Назовите тему');
       return;
     }
     final base = _chosenDate();
@@ -197,19 +191,15 @@ class _NewTopicSheetState extends State<_NewTopicSheet> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(child: Text('Новая тема', style: Theme.of(context).textTheme.headlineMedium)),
-            Pill('С ИИ', icon: Icons.auto_awesome_rounded, color: Palette.lilac, onTap: _suggest),
+            Pill('Подсказка ИИ', icon: Icons.auto_awesome_rounded, selected: true, onTap: _suggest),
           ]),
+          const SizedBox(height: 14),
+          WarmField(controller: _title, hint: 'Например, как делить быт', label: 'Тема', onChanged: (_) => setState(() => _error = '')),
           const SizedBox(height: 12),
-          GlassField(controller: _title, hint: 'Например, как делить быт', label: 'Тема', onChanged: (_) => setState(() => _error = '')),
+          Wrap(spacing: 7, runSpacing: 7, children: [for (final c in categories) Pill(c, selected: _category == c, color: categoryColor(c), onTap: () => setState(() => _category = c))]),
+          const SizedBox(height: 12),
+          WarmField(controller: _note, hint: 'Коротко: что важно обсудить?', label: 'Контекст', maxLines: 3, minLines: 2, keyboardType: TextInputType.multiline),
           const SizedBox(height: 14),
-          Text('КАТЕГОРИЯ', style: Theme.of(context).textTheme.labelSmall),
-          const SizedBox(height: 9),
-          Wrap(spacing: 8, runSpacing: 8, children: [for (final c in categories) Pill(c, selected: _category == c, color: categoryColor(c), onTap: () => setState(() => _category = c))]),
-          const SizedBox(height: 14),
-          GlassField(controller: _note, hint: 'Что важно обсудить?', label: 'Контекст', maxLines: 3, minLines: 2, keyboardType: TextInputType.multiline),
-          const SizedBox(height: 14),
-          Text('КОГДА', style: Theme.of(context).textTheme.labelSmall),
-          const SizedBox(height: 9),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(children: [
@@ -221,16 +211,14 @@ class _NewTopicSheetState extends State<_NewTopicSheet> {
           ),
           const SizedBox(height: 10),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            for (var i = 0; i < _times.length; i++) Pill(_times[i], icon: Icons.schedule_rounded, selected: _time == i, color: Palette.lilac, onTap: () => setState(() => _time = i)),
+            for (var i = 0; i < _times.length; i++) Pill(_times[i], selected: _time == i, color: Palette.accent, onTap: () => setState(() => _time = i)),
           ]),
-
           if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10, left: 4), child: Text(_error, style: const TextStyle(fontFamily: 'Manrope', fontSize: 12.5, fontWeight: FontWeight.w600, color: Palette.danger))),
           const SizedBox(height: 18),
-          GradientButton(label: 'Создать', icon: Icons.arrow_forward_rounded, onTap: _create),
+          PrimaryButton(label: 'Создать тему', icon: Icons.arrow_forward_rounded, accent: true, onTap: _create),
         ]),
       );
 }
-
 
 class _DayCard extends StatelessWidget {
   const _DayCard({required this.day, required this.selected, required this.onTap});
@@ -243,23 +231,19 @@ class _DayCard extends StatelessWidget {
         onTap: onTap,
         scale: .95,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
-          width: 62,
+          duration: const Duration(milliseconds: 200),
+          width: 60,
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            gradient: selected ? const LinearGradient(colors: [Palette.coral, Palette.peach], begin: Alignment.topLeft, end: Alignment.bottomRight) : null,
-            color: selected ? null : Colors.white.withValues(alpha: .58),
-            border: Border.all(color: selected ? Colors.transparent : Palette.ink.withValues(alpha: .07)),
-            boxShadow: selected ? [BoxShadow(color: Palette.coral.withValues(alpha: .28), blurRadius: 14, offset: const Offset(0, 6))] : null,
+            borderRadius: BorderRadius.circular(18),
+            color: selected ? Palette.ink : Palette.surfaceAlt,
+            border: Border.all(color: selected ? Palette.ink : Palette.border),
           ),
           child: Column(children: [
-            Text(_weekdays[day.weekday - 1], style: TextStyle(fontFamily: 'Manrope', fontSize: 10.5, fontWeight: FontWeight.w700, color: selected ? Colors.white.withValues(alpha: .88) : Palette.muted)),
-            const SizedBox(height: 3),
-            Text('${day.day}', style: TextStyle(fontFamily: 'Manrope', fontSize: 20, fontWeight: FontWeight.w800, color: selected ? Colors.white : Palette.ink, height: 1.05)),
+            Text(_weekdays[day.weekday - 1], style: TextStyle(fontFamily: 'Manrope', fontSize: 10.5, fontWeight: FontWeight.w600, color: selected ? Palette.surface.withValues(alpha: .75) : Palette.muted)),
             const SizedBox(height: 2),
-            Text(_monthShort[day.month - 1], style: TextStyle(fontFamily: 'Manrope', fontSize: 10, fontWeight: FontWeight.w600, color: selected ? Colors.white.withValues(alpha: .88) : Palette.faint)),
+            Text('${day.day}', style: TextStyle(fontFamily: 'Cormorant', fontSize: 22, fontWeight: FontWeight.w700, color: selected ? Palette.surface : Palette.ink, height: 1.05)),
+            Text(_monthShort[day.month - 1], style: TextStyle(fontFamily: 'Manrope', fontSize: 10, fontWeight: FontWeight.w600, color: selected ? Palette.surface.withValues(alpha: .7) : Palette.faint)),
           ]),
         ),
       );

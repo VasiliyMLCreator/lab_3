@@ -349,7 +349,7 @@ class Agreement {
 }
 
 class AppData {
-  AppData({required this.a, required this.b, this.topics = const [], this.agreements = const [], required this.since, this.demo = false});
+  AppData({required this.a, required this.b, this.topics = const [], this.agreements = const [], required this.since, this.demo = false, this.coupleCode = 'СЗВ-742', this.partnerJoined = true});
 
   Profile a;
   Profile b;
@@ -357,6 +357,8 @@ class AppData {
   List<Agreement> agreements;
   DateTime since;
   bool demo;
+  String coupleCode;
+  bool partnerJoined;
 
   Profile profile(Partner p) => p == Partner.a ? a : b;
 
@@ -400,6 +402,8 @@ class AppData {
         'agreements': agreements.map((e) => e.toJson()).toList(),
         'since': since.toIso8601String(),
         'demo': demo,
+        'coupleCode': coupleCode,
+        'partnerJoined': partnerJoined,
       };
 
   factory AppData.fromJson(Map<String, dynamic> j) => AppData(
@@ -409,5 +413,7 @@ class AppData {
         agreements: (j['agreements'] as List? ?? []).whereType<Map>().map((e) => Agreement.fromJson(Map<String, dynamic>.from(e))).toList(),
         since: _d(j['since']),
         demo: j['demo'] == true,
+        coupleCode: _s(j['coupleCode']).isEmpty ? 'СЗВ-742' : _s(j['coupleCode']),
+        partnerJoined: j['partnerJoined'] != false,
       );
 }

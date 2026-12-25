@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../ai.dart';
+import '../art.dart';
 import '../models.dart';
 import '../store.dart';
 import '../ui.dart';
@@ -20,89 +21,67 @@ class _ProfileScreenState extends State<ProfileScreen> {
     showToast(context, 'История стала глубже');
   }
 
-  void _interview() {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => InterviewScreen(partner: widget.partner)));
-  }
+  void _interview() => Navigator.push(context, MaterialPageRoute(builder: (_) => InterviewScreen(partner: widget.partner)));
 
   @override
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
     final p = store.profile(widget.partner);
     final isMe = store.active == widget.partner;
-    return GlassPage(
-      title: 'О себе',
-      eyebrow: widget.partner == Partner.a ? 'История партнёра A' : 'История партнёра B',
-      trailing: Avatar(name: p.name, partner: widget.partner, size: 38, ring: true),
+    return PageFrame(
+      title: isMe ? 'О себе' : p.name,
+      trailing: Avatar(name: p.name, partner: widget.partner, size: 36, ring: isMe),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Glass(
-            radius: 32,
-            padding: const EdgeInsets.all(20),
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Palette.coral.withValues(alpha: .16), Colors.white.withValues(alpha: .55), Palette.lilac.withValues(alpha: .10)]),
-            border: Border.all(color: Palette.peach.withValues(alpha: .22)),
+          SurfaceCard(
+            radius: 28,
+            padding: const EdgeInsets.all(18),
+            tint: isMe ? Palette.accent : Palette.plum,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Avatar(name: p.name, partner: widget.partner, size: 58, ring: true),
-                const SizedBox(width: 14),
+                Avatar(name: p.name, partner: widget.partner, size: 52, ring: isMe),
+                const SizedBox(width: 12),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(p.name, style: Theme.of(context).textTheme.headlineMedium),
-                  const SizedBox(height: 3),
-                  Text(p.ready ? 'История обновлена ${p.updatedAt == null ? 'сегодня' : fmtRelative(p.updatedAt!)}' : 'История пока не заполнена', style: Theme.of(context).textTheme.bodySmall),
+                  Text(p.ready ? 'Обновлено ${p.updatedAt == null ? 'сегодня' : fmtRelative(p.updatedAt!)}' : 'История не заполнена', style: Theme.of(context).textTheme.bodySmall),
                 ])),
                 if (p.ready) const AiBadge(label: 'с ИИ'),
               ]),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               if (p.ready)
-                Text(p.story, style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.62))
-              else ...[
-                Text('ИИ задаст 4 вопроса и соберёт историю.', style: Theme.of(context).textTheme.bodyMedium),
-                const SizedBox(height: 16),
-                GradientButton(
-                  label: isMe ? 'Начать с ИИ' : 'Заполнить как ${p.name}',
-                  icon: Icons.auto_awesome_rounded,
-                  onTap: () {
-                    if (!isMe) store.setActive(widget.partner);
-                    _interview();
-                  },
-                ),
-              ],
+                Text(p.story, style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.6))
+              else if (isMe) ...[
+                Text('4 коротких вопроса — ИИ соберёт вашу историю.', style: Theme.of(context).textTheme.bodyMedium),
+                const SizedBox(height: 14),
+                PrimaryButton(label: 'Начать с ИИ', icon: Icons.auto_awesome_rounded, accent: true, onTap: _interview),
+              ] else
+                Text('${p.name} заполнит свою историю со своего устройства.', style: Theme.of(context).textTheme.bodyMedium),
             ]),
           ),
           if (p.ready) ...[
-            const SizedBox(height: 14),
-            Row(children: [
-              Expanded(child: GlassButton(label: 'Углубить с ИИ', icon: Icons.auto_awesome_rounded, accent: Palette.peach, onTap: isMe ? _deepen : null)),
-              const SizedBox(width: 10),
-              Expanded(child: GlassButton(label: 'Интервью заново', icon: Icons.refresh_rounded, onTap: isMe ? _interview : null)),
-            ]),
-            if (!isMe) ...[
-              const SizedBox(height: 10),
-              Glass(
-                radius: 22,
-                padding: const EdgeInsets.all(14),
-                shadow: false,
-                child: Row(children: [
-                  const Icon(Icons.lock_outline_rounded, size: 18, color: Palette.muted),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text('История партнёра', style: Theme.of(context).textTheme.bodySmall)),
-                  const SizedBox(width: 8),
-                  Pill('Это я', icon: Icons.swap_horiz_rounded, color: Palette.peach, onTap: () => store.setActive(widget.partner)),
-                ]),
-              ),
+            if (isMe) ...[
+              const SizedBox(height: 12),
+              Row(children: [
+                Expanded(child: SoftButton(label: 'Углубить с ИИ', icon: Icons.auto_awesome_rounded, color: Palette.accentDark, onTap: _deepen)),
+                const SizedBox(width: 10),
+                Expanded(child: SoftButton(label: 'Заново', icon: Icons.refresh_rounded, onTap: _interview)),
+              ]),
             ],
-            if (p.values.isNotEmpty) ...[const SizedBox(height: 22), _TagGroup(title: 'Ценности', items: p.values, color: Palette.coral)],
-            if (p.feelings.isNotEmpty) ...[const SizedBox(height: 16), _TagGroup(title: 'Чувства', items: p.feelings, color: Palette.rose)],
-            if (p.needs.isNotEmpty) ...[const SizedBox(height: 16), _TagGroup(title: 'Потребности', items: p.needs, color: Palette.lilac)],
+            if (p.values.isNotEmpty) ...[const SizedBox(height: 20), _TagGroup(title: 'Ценности', items: p.values, color: Palette.accent)],
+            if (p.feelings.isNotEmpty) ...[const SizedBox(height: 14), _TagGroup(title: 'Чувства', items: p.feelings, color: Palette.rose)],
+            if (p.needs.isNotEmpty) ...[const SizedBox(height: 14), _TagGroup(title: 'Потребности', items: p.needs, color: Palette.plum)],
             if (p.experience.trim().isNotEmpty) ...[
-              const SizedBox(height: 22),
-              Glass(
-                radius: 26,
-                padding: const EdgeInsets.all(18),
+              const SizedBox(height: 18),
+              SurfaceCard(
+                radius: 22,
+                elevated: false,
+                color: Palette.surfaceAlt,
+                padding: const EdgeInsets.all(16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [const Icon(Icons.history_edu_rounded, size: 17, color: Palette.mint), const SizedBox(width: 8), Text('ОПЫТ', style: Theme.of(context).textTheme.labelSmall)]),
-                  const SizedBox(height: 10),
-                  Text('«${p.experience.trim()}»', style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontStyle: FontStyle.italic, height: 1.55)),
+                  Text('Опыт', style: Theme.of(context).textTheme.labelSmall),
+                  const SizedBox(height: 6),
+                  Text('«${p.experience.trim()}»', style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontStyle: FontStyle.italic)),
                 ]),
               ),
             ],
@@ -120,8 +99,8 @@ class _TagGroup extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title.toUpperCase(), style: Theme.of(context).textTheme.labelSmall),
-        const SizedBox(height: 10),
+        Text(title, style: Theme.of(context).textTheme.labelSmall),
+        const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [for (final i in items) Pill(i, selected: true, color: color)]),
       ]);
 }
@@ -176,7 +155,7 @@ class _InterviewScreenState extends State<InterviewScreen> {
       set.remove(v);
     } else {
       if (set.length >= 4) {
-        showToast(context, 'Достаточно четырёх главных — остальное можно добавить словами', icon: Icons.info_outline_rounded);
+        showToast(context, 'Достаточно четырёх главных', icon: Icons.info_outline_rounded);
         return;
       }
       set.add(v);
@@ -188,15 +167,15 @@ class _InterviewScreenState extends State<InterviewScreen> {
 
   void _next() {
     if (_step == 0 && _selected[0].isEmpty && _customList().isEmpty) {
-      setState(() => _error = 'Выбери хотя бы одну ценность или добавь свою');
+      setState(() => _error = 'Выберите хотя бы одну ценность');
       return;
     }
     if (_step == 1 && _selected[1].isEmpty) {
-      setState(() => _error = 'Отметь хотя бы одно чувство');
+      setState(() => _error = 'Отметьте хотя бы одно чувство');
       return;
     }
     if (_step == 2 && _selected[2].isEmpty) {
-      setState(() => _error = 'Выбери хотя бы одну потребность');
+      setState(() => _error = 'Выберите хотя бы одну потребность');
       return;
     }
     if (_step < 3) {
@@ -231,112 +210,80 @@ class _InterviewScreenState extends State<InterviewScreen> {
     });
   }
 
-  void _reset() {
-    for (final s in _selected) {
-      s.clear();
-    }
-    _custom.clear();
-    _feelingsNote.clear();
-    _needsNote.clear();
-    _experience.clear();
-    setState(() {
-      _step = 0;
-      _story = '';
-      _error = '';
-    });
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final p = AppScope.of(context).profile(widget.partner);
-    return GlassPage(
-      title: 'О себе',
-      eyebrow: 'История · ${p.name}',
-      trailing: const AiBadge(label: '4 вопроса'),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
-        child: _generating
-            ? Padding(
-                padding: const EdgeInsets.only(top: 60),
-                child: Glass(
-                  radius: 32,
-                  padding: const EdgeInsets.all(24),
-                  gradient: LinearGradient(colors: [Palette.lilac.withValues(alpha: .18), Colors.white.withValues(alpha: .5)]),
-                  child: Column(children: [
-                    const AiOrb(size: 64),
-                    const SizedBox(height: 20),
-                    Text('Собираю историю', style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
-                    const SizedBox(height: 8),
-                    Text('Секунду…', style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
-                    const SizedBox(height: 18),
-                    const TypingDots(),
-                  ]),
-                ),
-              )
-            : _story.isNotEmpty
-                ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [const AiBadge(label: 'История готова'), const Spacer(), const Icon(Icons.check_circle_rounded, size: 18, color: Palette.mint), const SizedBox(width: 5), Text('сохранено', style: Theme.of(context).textTheme.bodySmall)]),
-                    const SizedBox(height: 14),
-                    Glass(
-                      radius: 30,
-                      padding: const EdgeInsets.all(20),
-                      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Palette.coral.withValues(alpha: .14), Colors.white.withValues(alpha: .55), Palette.lilac.withValues(alpha: .10)]),
-                      child: Text(_story, style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.62)),
-                    ),
-                    const SizedBox(height: 16),
-                    GradientButton(label: 'В профиль', icon: Icons.arrow_forward_rounded, onTap: () => Navigator.pop(context)),
-                    const SizedBox(height: 10),
-                    GlassButton(label: 'Заново', icon: Icons.refresh_rounded, onTap: _reset),
-                  ])
-                : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      for (var i = 0; i < 4; i++)
-                        Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.only(right: i == 3 ? 0 : 6),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
-                              height: 4,
-                              decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), color: i <= _step ? Palette.peach : Palette.ink.withValues(alpha: .07)),
+  Widget build(BuildContext context) => PageFrame(
+        title: 'О себе',
+        trailing: AiBadge(label: '${_step + 1}/4'),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
+          child: _generating
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 56),
+                  child: SurfaceCard(
+                    radius: 28,
+                    padding: const EdgeInsets.all(24),
+                    tint: Palette.accent,
+                    child: Column(children: [
+                      const SparkMark(size: 36),
+                      const SizedBox(height: 16),
+                      Text('Собираю историю', style: Theme.of(context).textTheme.headlineMedium),
+                      const SizedBox(height: 12),
+                      const TypingDots(),
+                    ]),
+                  ),
+                )
+              : _story.isNotEmpty
+                  ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      SurfaceCard(
+                        radius: 26,
+                        padding: const EdgeInsets.all(18),
+                        tint: Palette.accent,
+                        child: Text(_story, style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.6)),
+                      ),
+                      const SizedBox(height: 16),
+                      PrimaryButton(label: 'Готово', icon: Icons.check_rounded, accent: true, onTap: () => Navigator.pop(context)),
+                    ])
+                  : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        for (var i = 0; i < 4; i++)
+                          Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.only(right: i == 3 ? 0 : 6),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 240),
+                                height: 4,
+                                decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), color: i <= _step ? Palette.accent : Palette.border),
+                              ),
                             ),
                           ),
-                        ),
-                    ]),
-                    const SizedBox(height: 10),
-                    Text('ШАГ ${_step + 1} ИЗ 4 · ${interviewSteps[_step].title.toUpperCase()}', style: Theme.of(context).textTheme.labelSmall),
-                    const SizedBox(height: 14),
-                    AiPanel(
-                      title: 'Вопрос',
-                      trailing: Text('${_step + 1}/4', style: Theme.of(context).textTheme.bodySmall),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(interviewSteps[_step].question, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 25)),
-                        const SizedBox(height: 8),
-                        Text(interviewSteps[_step].hint, style: Theme.of(context).textTheme.bodyMedium),
                       ]),
-                    ),
-                    const SizedBox(height: 18),
-                    if (interviewSteps[_step].options.isNotEmpty) ...[
-                      Wrap(spacing: 8, runSpacing: 8, children: [
-                        for (final o in interviewSteps[_step].options)
-                          Pill(o, selected: _selected[_step].contains(o), color: _step == 0 ? Palette.coral : _step == 1 ? Palette.rose : Palette.lilac, onTap: () => _toggle(o)),
-                      ]),
+                      const SizedBox(height: 14),
+                      AiPanel(
+                        title: interviewSteps[_step].title,
+                        child: Text(interviewSteps[_step].question, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 23)),
+                      ),
                       const SizedBox(height: 16),
-                    ],
-                    if (_step == 0) GlassField(controller: _custom, hint: interviewSteps[0].noteHint, label: 'Свои слова', onChanged: (_) => setState(() => _error = '')),
-                    if (_step == 1) GlassField(controller: _feelingsNote, hint: interviewSteps[1].noteHint, label: 'Как это проявляется', maxLines: 4, minLines: 3, keyboardType: TextInputType.multiline),
-                    if (_step == 2) GlassField(controller: _needsNote, hint: interviewSteps[2].noteHint, label: 'Что для тебя важно', maxLines: 4, minLines: 3, keyboardType: TextInputType.multiline),
-                    if (_step == 3) GlassField(controller: _experience, hint: interviewSteps[3].noteHint, label: 'Твой опыт', maxLines: 5, minLines: 4, keyboardType: TextInputType.multiline),
-                    if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10, left: 4), child: Text(_error, style: const TextStyle(fontFamily: 'Manrope', fontSize: 12.5, fontWeight: FontWeight.w600, color: Palette.danger))),
-                    const SizedBox(height: 20),
-                    Row(children: [
-                      if (_step > 0) ...[
-                        Expanded(child: GlassButton(label: 'Назад', icon: Icons.arrow_back_rounded, onTap: () => setState(() => _step--))),
-                        const SizedBox(width: 10),
+                      if (interviewSteps[_step].options.isNotEmpty) ...[
+                        Wrap(spacing: 8, runSpacing: 8, children: [
+                          for (final o in interviewSteps[_step].options)
+                            Pill(o, selected: _selected[_step].contains(o), color: _step == 0 ? Palette.accent : _step == 1 ? Palette.rose : Palette.plum, onTap: () => _toggle(o)),
+                        ]),
+                        const SizedBox(height: 14),
                       ],
-                      Expanded(flex: 2, child: GradientButton(label: _step == 3 ? 'Собрать историю' : 'Далее', icon: _step == 3 ? Icons.auto_awesome_rounded : Icons.arrow_forward_rounded, onTap: _next)),
+                      if (_step == 0) WarmField(controller: _custom, hint: interviewSteps[0].noteHint, label: 'Свои слова', onChanged: (_) => setState(() => _error = '')),
+                      if (_step == 1) WarmField(controller: _feelingsNote, hint: interviewSteps[1].noteHint, label: 'Как это проявляется', maxLines: 4, minLines: 3, keyboardType: TextInputType.multiline),
+                      if (_step == 2) WarmField(controller: _needsNote, hint: interviewSteps[2].noteHint, label: 'Что важно', maxLines: 4, minLines: 3, keyboardType: TextInputType.multiline),
+                      if (_step == 3) WarmField(controller: _experience, hint: interviewSteps[3].noteHint, label: 'Опыт', maxLines: 5, minLines: 4, keyboardType: TextInputType.multiline),
+                      if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10, left: 4), child: Text(_error, style: const TextStyle(fontFamily: 'Manrope', fontSize: 12.5, fontWeight: FontWeight.w600, color: Palette.danger))),
+                      const SizedBox(height: 18),
+                      Row(children: [
+                        if (_step > 0) ...[
+                          Expanded(child: SoftButton(label: 'Назад', onTap: () => setState(() => _step--))),
+                          const SizedBox(width: 10),
+                        ],
+                        Expanded(flex: 2, child: PrimaryButton(label: _step == 3 ? 'Собрать историю' : 'Далее', icon: _step == 3 ? Icons.auto_awesome_rounded : Icons.arrow_forward_rounded, accent: _step == 3, onTap: _next)),
+                      ]),
                     ]),
-                  ]),
-      ),
-    );
-  }
+        ),
+      );
 }

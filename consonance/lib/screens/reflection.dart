@@ -60,26 +60,6 @@ class _ReflectionScreenState extends State<ReflectionScreen> {
     });
   }
 
-  void _become(Partner p) {
-    final store = AppScope.read(context);
-    if (store.active != p) store.setActive(p);
-    setState(() {
-      _selected = p;
-      _load();
-    });
-  }
-
-  void _handoff() {
-    if (_isMe) _save(silent: true);
-    final store = AppScope.read(context);
-    final next = store.active.other;
-    store.setActive(next);
-    setState(() {
-      _selected = next;
-      _load();
-    });
-  }
-
   Future<void> _aiDraft() async {
     final store = AppScope.read(context);
     if (store.aiBusy) return;
@@ -91,12 +71,12 @@ class _ReflectionScreenState extends State<ReflectionScreen> {
       _clarify.text = draft.clarify;
       _insight.text = draft.insight;
     });
-    showToast(context, 'ИИ подготовил черновик — поправьте под себя', icon: Icons.auto_awesome_rounded);
+    showToast(context, 'Черновик от ИИ готов', icon: Icons.auto_awesome_rounded);
   }
 
   void _supplement() {
     if (_insight.text.trim().isEmpty) {
-      showToast(context, 'Сначала опишите, что вы замечаете о себе', icon: Icons.info_outline_rounded);
+      showToast(context, 'Сначала заполните поле «О себе»', icon: Icons.info_outline_rounded);
       return;
     }
     AppScope.read(context).supplementProfile(_selected, _insight.text.trim());
@@ -104,7 +84,7 @@ class _ReflectionScreenState extends State<ReflectionScreen> {
   }
 
   Future<void> _knowledge() async {
-    await showGlassSheet<void>(context, (ctx) => _KnowledgeSheet(onPick: (a) {
+    await showWarmSheet<void>(context, (ctx) => _KnowledgeSheet(onPick: (a) {
       final cur = _insight.text.trim();
       _insight.text = cur.isEmpty ? a.takeaway : '$cur\n\n${a.takeaway}';
     }));
@@ -126,76 +106,68 @@ class _ReflectionScreenState extends State<ReflectionScreen> {
     final r = topic.reflection(_selected);
     final other = store.active.other;
     final bothDone = topic.reflectionsDone;
-    return GlassPage(
+    return PageFrame(
       title: 'Рефлексия',
-      eyebrow: 'Шаг 2 · ${topic.category}',
-      trailing: Pill(isMe ? 'это я' : 'взгляд партнёра', selected: true, color: isMe ? Palette.peach : Palette.lilac, small: true),
+      trailing: Pill(isMe ? 'вы' : store.otherName, selected: true, color: isMe ? Palette.accent : Palette.plum, small: true),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(topic.title, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 26)),
+          Text(topic.title, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 25)),
           const SizedBox(height: 14),
           Row(children: [
             for (final p in Partner.values) ...[
-              Expanded(child: _PartnerSwitch(partner: p, profile: store.profile(p), selected: _selected == p, done: topic.reflection(p).done, onTap: () => _switchTo(p))),
+              Expanded(child: _PartnerTab(partner: p, profile: store.profile(p), selected: _selected == p, done: topic.reflection(p).done, onTap: () => _switchTo(p))),
               if (p == Partner.a) const SizedBox(width: 10),
             ],
           ]),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           if (isMe) ...[
             Row(children: [
-              Expanded(child: GlassButton(label: 'Подсказать с ИИ', icon: Icons.auto_awesome_rounded, accent: Palette.lilac, onTap: _aiDraft)),
+              Expanded(child: SoftButton(label: 'Подсказать с ИИ', icon: Icons.auto_awesome_rounded, color: Palette.accentDark, onTap: _aiDraft)),
               const SizedBox(width: 10),
-              Expanded(child: GlassButton(label: 'Найти', icon: Icons.search_rounded, onTap: _knowledge)),
+              Expanded(child: SoftButton(label: 'Найти', icon: Icons.search_rounded, onTap: _knowledge)),
             ]),
-            const SizedBox(height: 16),
-            GlassField(controller: _resonate, hint: 'Что откликается у партнёра?', label: 'Откликается', maxLines: 5, minLines: 3, keyboardType: TextInputType.multiline),
             const SizedBox(height: 14),
-            GlassField(controller: _clarify, hint: 'Что хочется прояснить?', label: 'Прояснить', maxLines: 5, minLines: 3, keyboardType: TextInputType.multiline),
-            const SizedBox(height: 14),
-            GlassField(controller: _insight, hint: 'Что я замечаю о себе?', label: 'О себе', maxLines: 6, minLines: 3, keyboardType: TextInputType.multiline),
+            WarmField(controller: _resonate, hint: 'Что откликается у партнёра?', label: 'Откликается', maxLines: 5, minLines: 3, keyboardType: TextInputType.multiline),
             const SizedBox(height: 12),
-            GlassButton(label: 'Дополнить «О себе»', icon: Icons.auto_stories_rounded, accent: Palette.mint, onTap: _supplement),
-            const SizedBox(height: 14),
-            GradientButton(label: r.done ? 'Обновить' : 'Сохранить', icon: Icons.check_rounded, onTap: _save),
-          ] else ...[
-            Glass(
-              radius: 28,
+            WarmField(controller: _clarify, hint: 'Что хочется прояснить?', label: 'Прояснить', maxLines: 5, minLines: 3, keyboardType: TextInputType.multiline),
+            const SizedBox(height: 12),
+            WarmField(controller: _insight, hint: 'Что я замечаю о себе?', label: 'О себе', maxLines: 6, minLines: 3, keyboardType: TextInputType.multiline),
+            const SizedBox(height: 12),
+            SoftButton(label: 'Дополнить «О себе»', icon: Icons.auto_stories_outlined, color: Palette.sage, onTap: _supplement),
+            const SizedBox(height: 12),
+            PrimaryButton(label: r.done ? 'Обновить' : 'Сохранить', icon: Icons.check_rounded, onTap: _save),
+          ] else
+            SurfaceCard(
+              radius: 26,
               padding: const EdgeInsets.all(18),
-              gradient: LinearGradient(colors: [Palette.lilac.withValues(alpha: .13), Colors.white.withValues(alpha: .55)]),
-              border: Border.all(color: Palette.lilac.withValues(alpha: .22)),
+              tint: Palette.plum,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [Avatar(name: store.name(_selected), partner: _selected, size: 38, ring: true), const SizedBox(width: 10), Expanded(child: Text('Рефлексия · ${store.name(_selected)}', style: Theme.of(context).textTheme.titleMedium)), if (r.done) const Icon(Icons.check_circle_rounded, size: 18, color: Palette.mint)]),
+                Row(children: [Avatar(name: store.name(_selected), partner: _selected, size: 36), const SizedBox(width: 10), Expanded(child: Text(store.name(_selected), style: Theme.of(context).textTheme.titleMedium)), if (r.done) const Icon(Icons.check_circle_rounded, size: 18, color: Palette.sage)]),
                 const SizedBox(height: 14),
                 if (r.hasText) ...[
-                  _ReflectionBlock(label: 'Что откликается', text: r.resonate, color: Palette.peach),
-                  _ReflectionBlock(label: 'Что хочется прояснить', text: r.clarify, color: Palette.lilac),
-                  _ReflectionBlock(label: 'Что замечаю о себе', text: r.insight, color: Palette.mint, last: true),
+                  _ReflectionBlock(label: 'Откликается', text: r.resonate, color: Palette.accent),
+                  _ReflectionBlock(label: 'Прояснить', text: r.clarify, color: Palette.plum),
+                  _ReflectionBlock(label: 'О себе', text: r.insight, color: Palette.sage, last: true),
                 ] else
-                  Text('${store.name(_selected)} ещё не заполнил(а) рефлексию.', style: Theme.of(context).textTheme.bodyMedium),
+                  Text('${store.name(_selected)} заполнит рефлексию со своего устройства.', style: Theme.of(context).textTheme.bodyMedium),
               ]),
             ),
-            const SizedBox(height: 14),
-            GradientButton(label: 'Продолжить как ${store.name(_selected)}', icon: Icons.edit_rounded, onTap: () => _become(_selected)),
-          ],
-          const SizedBox(height: 22),
+          const SizedBox(height: 20),
           if (bothDone)
             AiPanel(
-              title: 'Готово',
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                GradientButton(label: topic.stage.index > TopicStage.analysis.index ? 'Открыть ИИ-анализ' : 'Собрать ИИ-анализ', icon: Icons.auto_awesome_rounded, onTap: _toAnalysis),
-              ]),
+              title: 'Обе рефлексии готовы',
+              child: PrimaryButton(label: 'Открыть ИИ-анализ', icon: Icons.auto_awesome_rounded, accent: true, onTap: _toAnalysis),
             )
           else
-            Glass(
-              radius: 24,
-              padding: const EdgeInsets.all(16),
+            SurfaceCard(
+              radius: 22,
+              elevated: false,
+              color: Palette.surfaceAlt,
+              padding: const EdgeInsets.all(14),
               child: Row(children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Осталось: ${store.name(other)}', style: Theme.of(context).textTheme.titleMedium),
-                ])),
-                const SizedBox(width: 10),
-                Pill(isMe ? 'Передать телефон' : 'Продолжить', icon: Icons.swap_horiz_rounded, color: Palette.peach, onTap: isMe ? _handoff : () => _become(_selected)),
+                Expanded(child: Text('Ждём: ${store.name(other)}', style: Theme.of(context).textTheme.titleMedium)),
+                Pill('Синхронизация', icon: Icons.sync_rounded, selected: true, small: true, onTap: () => showSyncSheet(context)),
               ]),
             ),
         ]),
@@ -204,8 +176,8 @@ class _ReflectionScreenState extends State<ReflectionScreen> {
   }
 }
 
-class _PartnerSwitch extends StatelessWidget {
-  const _PartnerSwitch({required this.partner, required this.profile, required this.selected, required this.done, required this.onTap});
+class _PartnerTab extends StatelessWidget {
+  const _PartnerTab({required this.partner, required this.profile, required this.selected, required this.done, required this.onTap});
   final Partner partner;
   final Profile profile;
   final bool selected;
@@ -217,18 +189,18 @@ class _PartnerSwitch extends StatelessWidget {
         onTap: onTap,
         scale: .97,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 240),
+          duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            color: selected ? Palette.coral.withValues(alpha: .16) : Colors.white.withValues(alpha: .55),
-            border: Border.all(color: selected ? Palette.peach.withValues(alpha: .55) : Palette.ink.withValues(alpha: .07)),
+            borderRadius: BorderRadius.circular(20),
+            color: selected ? Palette.surface : Palette.surfaceAlt,
+            border: Border.all(color: selected ? Palette.accent : Palette.border, width: selected ? 1.4 : 1),
           ),
           child: Row(children: [
-            Avatar(name: profile.name, partner: partner, size: 34, ring: selected),
+            Avatar(name: profile.name, partner: partner, size: 32, ring: selected),
             const SizedBox(width: 8),
             Expanded(child: Text(profile.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 13.5))),
-            Icon(done ? Icons.check_circle_rounded : Icons.circle_outlined, size: 16, color: done ? Palette.mint : Palette.faint),
+            Icon(done ? Icons.check_circle_rounded : Icons.circle_outlined, size: 16, color: done ? Palette.sage : Palette.faint),
           ]),
         ),
       );
@@ -243,11 +215,11 @@ class _ReflectionBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(bottom: last ? 0 : 14),
+        padding: EdgeInsets.only(bottom: last ? 0 : 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [Container(width: 6, height: 6, decoration: BoxDecoration(shape: BoxShape.circle, color: color)), const SizedBox(width: 7), Text(label.toUpperCase(), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color))]),
-          const SizedBox(height: 6),
-          Text(text.trim().isEmpty ? 'Пока без ответа' : text.trim(), style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: text.trim().isEmpty ? Palette.faint : Palette.ink, height: 1.5)),
+          Row(children: [Container(width: 6, height: 6, decoration: BoxDecoration(shape: BoxShape.circle, color: color)), const SizedBox(width: 7), Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color))]),
+          const SizedBox(height: 5),
+          Text(text.trim().isEmpty ? 'Пока без ответа' : text.trim(), style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: text.trim().isEmpty ? Palette.faint : Palette.ink)),
         ]),
       );
 }
@@ -275,43 +247,36 @@ class _KnowledgeSheetState extends State<_KnowledgeSheet> {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Найти информацию', style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 6),
-        Text('Короткие заметки для размышления.', style: Theme.of(context).textTheme.bodyMedium),
-        const SizedBox(height: 14),
-        GlassField(controller: _query, hint: 'Например, границы, пауза, я-сообщения', prefixIcon: Icons.search_rounded, onChanged: (_) => setState(() => _open = null)),
-        const SizedBox(height: 14),
-        if (list.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Center(child: Text('Ничего не нашлось. Попробуйте другой запрос.', style: Theme.of(context).textTheme.bodyMedium))),
+        Text('Найти заметку', style: Theme.of(context).textTheme.headlineMedium),
+        const SizedBox(height: 12),
+        WarmField(controller: _query, hint: 'Границы, пауза, я-сообщения…', prefixIcon: Icons.search_rounded, onChanged: (_) => setState(() => _open = null)),
+        const SizedBox(height: 12),
         for (var i = 0; i < list.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Glass(
-              radius: 22,
-              blur: 14,
-              shadow: false,
+            child: SurfaceCard(
+              radius: 20,
+              elevated: false,
+              color: _open == i ? Palette.surface : Palette.surfaceAlt,
+              borderColor: _open == i ? Palette.accent : Palette.border,
               padding: const EdgeInsets.all(14),
               onTap: () => setState(() => _open = _open == i ? null : i),
-              gradient: _open == i ? LinearGradient(colors: [Palette.lilac.withValues(alpha: .18), Colors.white.withValues(alpha: .55)]) : null,
-              border: Border.all(color: _open == i ? Palette.lilac.withValues(alpha: .35) : Palette.ink.withValues(alpha: .07)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Expanded(child: Text(list[i].title, style: Theme.of(context).textTheme.titleMedium)),
-                  Pill(list[i].category, small: true, color: Palette.lilac),
-                  const SizedBox(width: 6),
                   Icon(_open == i ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 19, color: Palette.muted),
                 ]),
-                const SizedBox(height: 5),
-                Text(list[i].summary, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Palette.muted)),
+                const SizedBox(height: 4),
+                Text(list[i].summary, style: Theme.of(context).textTheme.bodySmall),
                 if (_open == i) ...[
+                  const SizedBox(height: 10),
+                  Text(list[i].body, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Palette.ink)),
                   const SizedBox(height: 12),
-                  Text(list[i].body, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Palette.ink, height: 1.55)),
-                  const SizedBox(height: 12),
-                  Container(padding: const EdgeInsets.all(11), decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: Palette.mint.withValues(alpha: .10), border: Border.all(color: Palette.mint.withValues(alpha: .22))), child: Row(children: [const Icon(Icons.lightbulb_outline_rounded, size: 16, color: Palette.mint), const SizedBox(width: 8), Expanded(child: Text(list[i].takeaway, style: const TextStyle(fontFamily: 'Manrope', fontSize: 12.5, fontWeight: FontWeight.w600, color: Palette.ink, height: 1.4)))])),
-                  const SizedBox(height: 12),
-                  GradientButton(
-                    label: 'Взять в размышление',
+                  PrimaryButton(
+                    label: 'Взять в рефлексию',
                     icon: Icons.add_rounded,
-                    height: 46,
+                    height: 44,
+                    accent: true,
                     onTap: () {
                       widget.onPick(list[i]);
                       Navigator.pop(context);
