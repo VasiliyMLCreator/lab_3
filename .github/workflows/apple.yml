@@ -1,0 +1,124 @@
+name: Apple Builds
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'consonance/**'
+      - '.github/workflows/apple.yml'
+  pull_request:
+    paths:
+      - 'consonance/**'
+      - '.github/workflows/apple.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apple-builds-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: consonance
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.41.9'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build macOS app
+        run: flutter build macos --release
+
+      - name: Package macOS app
+        run: |
+          codesign --force --deep --sign - build/macos/Build/Products/Release/Consonance.app
+          cd build/macos/Build/Products/Release
+          ditto -c -k --keepParent Consonance.app ../../../../Consonance-macos.zip
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Consonance-macos
+          path: consonance/build/Consonance-macos.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish macOS release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: macos-latest
+          name: Consonance macOS (latest)
+          body: |
+            Автоматическая сборка для Mac.
+
+            Скачайте `Consonance-macos.zip`, распакуйте и откройте `Consonance.app`.
+            Если macOS предупреждает о разработчике: правый клик по приложению → «Открыть».
+          files: consonance/build/Consonance-macos.zip
+          prerelease: true
+          overwrite_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: consonance
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.41.9'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build iOS app
+        run: flutter build ios --release --no-codesign
+
+      - name: Package iOS app
+        run: |
+          mkdir -p build/ios/payload/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ios/payload/Payload/
+          cd build/ios/payload
+          zip -qry ../Consonance-ios-unsigned.ipa Payload
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Consonance-ios-unsigned
+          path: consonance/build/ios/Consonance-ios-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish iOS release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-latest
+          name: Consonance iOS (latest)
+          body: |
+            Автоматическая сборка для iPhone.
+
+            `Consonance-ios-unsigned.ipa` — неподписанное приложение. Apple не позволяет устанавливать его на iPhone без подписи.
+            Варианты установки: открыть `consonance/ios/Runner.xcworkspace` в Xcode и запустить на подключённом iPhone со своей командой Apple ID, либо подписать IPA через Sideloadly / AltStore.
+          files: consonance/build/ios/Consonance-ios-unsigned.ipa
+          prerelease: true
+          overwrite_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

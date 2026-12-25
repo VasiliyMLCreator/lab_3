@@ -49,6 +49,18 @@ flutter build web --release
 
 Ручной запуск: **Actions → Android APK → Run workflow**. Локально Android SDK и Android Studio не нужны.
 
+## iPhone и Mac
+
+В репозитории есть workflow `.github/workflows/apple.yml`:
+
+- **Mac** — собирает `Consonance.app`, упаковывает в `Consonance-macos.zip` и публикует в Releases с тегом `macos-latest`. Скачайте архив, распакуйте и откройте приложение. Если Gatekeeper предупреждает о разработчике: правый клик → «Открыть».
+- **iPhone** — собирает неподписанный `Consonance-ios-unsigned.ipa` и публикует в Releases с тегом `ios-latest`. Apple не даёт устанавливать IPA без подписи, поэтому варианты такие:
+  1. На Mac с Xcode: открыть `consonance/ios/Runner.xcworkspace`, выбрать свою команду Apple ID в Signing & Capabilities и запустить на подключённом iPhone.
+  2. Подписать `Consonance-ios-unsigned.ipa` через Sideloadly или AltStore с помощью Apple ID.
+  3. Для полноценной подписи в CI нужны сертификат и provisioning profile платного Apple Developer Account.
+
+iOS-приложение нельзя просто открыть двойным кликом на Mac: на Mac запускается отдельная macOS-сборка `Consonance.app`. iOS-сборку на Mac можно смотреть только в iOS Simulator или через Xcode-схему «My Mac (Designed for iPad)».
+
 ## Структура
 
 ```text
